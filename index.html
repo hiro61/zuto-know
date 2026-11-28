@@ -228,6 +228,8 @@ function splitTags(s){return [...new Set(String(s||'').split(/[,、，\s#]+/).ma
 const theme=id=>S.themes.find(t=>t.id===id);
 const note=id=>S.notes.find(n=>n.id===id);
 const plan=id=>S.plans.find(p=>p.id===id);
+function qsOf(n){const a=Array.isArray(n.qs)&&n.qs.length?n.qs:[{q1:n.q1||'',q2:n.q2||'',q3:n.q3||''}];return a}
+function qsText(n){return qsOf(n).map(x=>[x.q1,x.q2,x.q3].join(' ')).join(' ')}
 function themeName(id){const t=theme(id);return t?t.name:'未分類'}
 function makeReviews(date){return STAGES.map((s,i)=>({stage:i,due:addDays(date,s.off),done:null,mark:null,memo:''}))}
 function allTags(){const m={};S.notes.forEach(n=>(n.tags||[]).forEach(t=>m[t]=(m[t]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
@@ -274,7 +276,7 @@ function noteMd(n){
   L.push('tags: ['+(n.tags||[]).map(t=>'"'+t.replace(/"/g,'')+'"').join(', ')+']');
   if(n.srcType||n.src)L.push('source: "'+[n.srcType,n.src].filter(Boolean).join(' / ').replace(/"/g,'\\"')+'"');
   L.push('---','', '# '+n.title,'');
-  L.push('## 3問プロトコル','- **一番のポイント（主張）**：'+(n.q1||''),'- **その根拠**：'+(n.q2||''),'- **自分はどこで使えるか**：'+(n.q3||''),'');
+  L.push('## 3問プロトコル');const QS=qsOf(n);QS.forEach((x,k)=>{if(QS.length>1)L.push('','### ポイント '+(k+1));L.push('- **一番のポイント（主張）**：'+(x.q1||''),'- **その根拠**：'+(x.q2||''),'- **自分はどこで使えるか**：'+(x.q3||''))});L.push('');
   if(n.r1||n.r2||n.r3){L.push('## 白紙想起','- **明日使える行動**：'+(n.r1||''),'- **効く理由**：'+(n.r2||''),'- **使う場面**：'+(n.r3||''),'');}
   if(n.gaps)L.push('## 出てこなかった部分（要確認）',n.gaps,'');
   if(n.memo)L.push('## メモ',n.memo,'');
@@ -304,7 +306,7 @@ function aiPrompt(n){
   '- まず問題だけを出し、私が回答した後に、答え合わせと解説、理解が浅い箇所の指摘をする',
   '- メモに書かれていない事実を断定しない。不確かなものは「確認が必要」と明示する','',
   '# '+n.title,'テーマ：'+themeName(n.themeId)+((n.tags||[]).length?'　タグ：'+n.tags.join(', '):''),
-  n.q1?'主張：'+n.q1:'',n.q2?'根拠：'+n.q2:'',n.q3?'使う場面：'+n.q3:'',
+  ...qsOf(n).flatMap((x,k,a)=>{const p=a.length>1?'【ポイント'+(k+1)+'】':'';return [x.q1?p+'主張：'+x.q1:'',x.q2?p+'根拠：'+x.q2:'',x.q3?p+'使う場面：'+x.q3:'']}),
   n.r1?'明日使える行動：'+n.r1:'',n.r2?'効く理由：'+n.r2:'',n.r3?'使う場面（具体）：'+n.r3:'',
   n.gaps?'思い出せなかった部分：'+n.gaps:'',n.memo?'メモ：\n'+n.memo:''].filter(x=>x!=='').join('\n');
 }
@@ -367,7 +369,7 @@ function noteCard(n,extra){
   return `<div class="card tap" data-go="note" data-id="${n.id}">
    <div class="row sb"><span class="mono">${esc(themeName(n.themeId))} · ${jp(n.date)}</span><span class="mono">${doneN}/5</span></div>
    <div class="ttl" style="margin-top:4px">${esc(n.title)}</div>
-   ${n.q1?`<div class="meta" style="color:var(--ink2);font-size:13px;margin-top:4px">${esc(n.q1.length>70?n.q1.slice(0,70)+'…':n.q1)}</div>`:''}
+   ${(()=>{const Q=qsOf(n),t=Q[0].q1||'';return t?`<div class="meta" style="color:var(--ink2);font-size:13px;margin-top:4px">${esc(t.length>70?t.slice(0,70)+'…':t)}${Q.length>1?` <span class="mono">+${Q.length-1}</span>`:''}</div>`:''})()}
    ${(n.tags||[]).length?`<div class="chips">${n.tags.map(t=>`<span class="chip sm">#${esc(t)}</span>`).join('')}</div>`:''}
    ${extra||''}</div>`;
 }
@@ -424,7 +426,7 @@ function libList(){
   if(q||UI.libTag){
     const ns=S.notes.filter(n=>{
       if(UI.libTag&&!(n.tags||[]).includes(UI.libTag))return false;
-      if(q){const hay=[n.title,n.q1,n.q2,n.q3,n.r1,n.r2,n.r3,n.memo,n.gaps,n.src,(n.tags||[]).join(' '),themeName(n.themeId)].join(' ').toLowerCase();if(!hay.includes(q))return false}
+      if(q){const hay=[n.title,qsText(n),n.r1,n.r2,n.r3,n.memo,n.gaps,n.src,(n.tags||[]).join(' '),themeName(n.themeId)].join(' ').toLowerCase();if(!hay.includes(q))return false}
       return true}).sort((a,b)=>b.date.localeCompare(a.date));
     h+=`<div class="sec"><h2>${UI.libTag?'#'+esc(UI.libTag):'検索結果'}</h2><span class="mono">${ns.length} NOTES</span></div>`;
     if(UI.libTag&&ns.length){h+=`<button class="btn sm ghost" data-act="tagMd" data-t="${esc(UI.libTag)}" style="margin-bottom:4px">このタグをMarkdownでまとめる</button>`}
@@ -458,7 +460,7 @@ V.note=(c)=>{
   const nx=n.reviews.find(r=>!r.done);
   if(nx&&nx.due<=today())h+=`<button class="btn o block" style="margin-top:14px" data-go="review" data-id="${n.id}" data-stage="${nx.stage}">${STAGES[nx.stage].name}の復習を始める（${STAGES[nx.stage].task}）</button>`;
   h+=`<div class="card"><div class="mono">3-QUESTION PROTOCOL</div>
-   ${blk('一番のポイント（主張）',n.q1)}${blk('その根拠',n.q2)}${blk('自分はどこで使えるか',n.q3)}</div>`;
+   ${qsView(n,true)}</div>`;
   if(n.r1||n.r2||n.r3||n.gaps)h+=`<div class="card"><div class="mono">BLANK RECALL</div>${blk('明日使える行動',n.r1)}${blk('効く理由（自分の言葉で）',n.r2)}${blk('使う場面（具体的に）',n.r3)}${n.gaps?blk('出てこなかった部分',n.gaps):''}</div>`;
   if(n.memo)h+=`<div class="card"><div class="mono">MEMO</div><div class="block-txt" style="margin-top:8px">${esc(n.memo)}</div></div>`;
   if(n.link)h+=`<div class="card"><div class="mono">LINK</div><div class="block-txt" style="margin-top:6px"><a href="${esc(n.link)}" target="_blank" rel="noopener" style="color:var(--orange);word-break:break-all">${esc(n.link)}</a></div></div>`;
@@ -473,10 +475,11 @@ V.note=(c)=>{
     h+=`<div class="tl-i ${r.done?'done':isDue?'due':''}" ${!r.done&&isDue?`data-go="review" data-id="${n.id}" data-stage="${i}" style="cursor:pointer"`:''}><div class="row sb"><span class="ttl">${s.name}　<span class="muted" style="font-weight:500">${s.task}</span></span><span class="mono">${r.done?'DONE '+(r.mark||''):jp(r.due)}</span></div>${r.memo?`<div class="meta" style="white-space:pre-wrap">${esc(r.memo)}</div>`:''}${r.done&&r.recall?`<div class="meta">想起メモ：${esc(r.recall.slice(0,60))}${r.recall.length>60?'…':''}</div>`:''}</div>`});
   h+=`</div></div>`;
   h+=`<div class="btns"><button class="btn" data-act="ai" data-id="${n.id}">AI確認問題プロンプトをコピー</button></div>
-  <div class="btns"><button class="btn ghost" data-act="mdCopy" data-id="${n.id}">Markdownをコピー</button><button class="btn ghost" data-act="mdFile" data-id="${n.id}">.mdで書き出す</button></div>
+  <div class="btns"><button class="btn ghost" data-act="mdCopy" data-id="${n.id}">MDをコピー</button><button class="btn ghost" data-act="mdFile" data-id="${n.id}">.mdで書き出す</button></div>
   <div class="btns"><button class="btn danger" data-act="delNote" data-id="${n.id}">このノートを削除</button></div>`;
   return h;
 };
+function qsView(n,full){const Q=qsOf(n);return Q.map((x,k)=>`${Q.length>1?`<div class="row" style="margin-top:${k?18:10}px"><span class="tag">POINT ${k+1}</span></div>`:''}${blk(full?'一番のポイント（主張）':'主張',x.q1)}${blk(full?'その根拠':'根拠',x.q2)}${blk(full?'自分はどこで使えるか':'使う場面',x.q3)}`).join(Q.length>1?'<div class="divider"></div>':'')}
 function blk(l,t){return `<div class="block-lbl">${l}</div><div class="block-txt ${t?'':'mt'}">${t?esc(t):'未記入'}</div>`}
 
 /* ---- edit ---- */
@@ -497,7 +500,8 @@ V.edit=(c)=>{
    ${tags.length?`<div class="chips" id="tagSug">${tags.slice(0,20).map(t=>`<span class="chip sm" data-act="addTag" data-t="${esc(t)}">#${esc(t)}</span>`).join('')}</div>`:''}
   </div>
   <div class="card"><div class="mono">STEP 1 · 3-QUESTION PROTOCOL</div><p class="hint">10〜20分ごと、またはチャプターごとに止めて、各1分・1行で答える。</p>
-   ${qa(1,'一番のポイント（主張）は何か','q1',n.q1)}${qa(2,'その根拠は何か','q2',n.q2)}${qa(3,'自分はどこで使えるか','q3',n.q3)}</div>
+   <div id="qsets">${qsetsHtml(qsOf(n))}</div>
+   <button class="btn ghost block" type="button" style="margin-top:14px" data-act="addQ">＋ 3問セットを追加</button></div>
   <div class="card"><div class="mono">STEP 2 · 3-MIN BLANK RECALL</div><p class="hint">見終わったら素材を閉じ、何も見ずに書く。出てこなくなるまで繰り返す。</p>
    ${timerHtml('edit',3)}
    ${qa('A','明日使える行動を1つ','r1',n.r1,true)}${qa('B','それが効く理由（自分の言葉で）','r2',n.r2,true)}${qa('C','使う場面（具体的に）','r3',n.r3,true)}
@@ -508,6 +512,10 @@ V.edit=(c)=>{
   </form>`;
   return h;
 };
+function qsetsHtml(Q){return Q.map((x,k)=>`<div class="qset" style="${k?'margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)':''}">
+  ${Q.length>1?`<div class="row sb"><span class="tag">POINT ${k+1}</span><button class="iconbtn" type="button" data-act="delQ" data-k="${k}">削除</button></div>`:''}
+  ${qa(1,'一番のポイント（主張）は何か','q1',x.q1)}${qa(2,'その根拠は何か','q2',x.q2)}${qa(3,'自分はどこで使えるか','q3',x.q3)}</div>`).join('')}
+function readQs(){return [...document.querySelectorAll('#qsets .qset')].map(el=>({q1:el.querySelector('[name=q1]').value,q2:el.querySelector('[name=q2]').value,q3:el.querySelector('[name=q3]').value}))}
 function qa(num,label,name,val,o){return `<div class="q" style="margin-top:12px"><span class="num ${o?'o':''}">${num}</span><div class="grow"><div style="font-size:14px;font-weight:700;margin-bottom:6px">${label}</div><textarea name="${name}" rows="2">${esc(val)}</textarea></div></div>`}
 
 /* ---- review ---- */
@@ -540,7 +548,7 @@ V.review=(c)=>{
   // reveal
   if(s.mode!=='habit'){
     if(!UI.reveal)h+=`<div class="reveal" data-act="reveal">書き終えたらタップして答え合わせ<br><span class="mono">TAP TO REVEAL</span></div>`;
-    else h+=`<div class="card"><div class="mono">ANSWER</div>${blk('主張',n.q1)}${blk('根拠',n.q2)}${blk('使う場面',n.q3)}${n.r1?blk('明日使える行動',n.r1):''}${n.memo?blk('メモ',n.memo):''}</div>`;
+    else h+=`<div class="card"><div class="mono">ANSWER</div>${qsView(n,false)}${n.r1?blk('明日使える行動',n.r1):''}${n.memo?blk('メモ',n.memo):''}</div>`;
   }
   h+=`<div class="card"><label class="f" style="margin-top:0">どれくらい思い出せたか</label>
    <div class="seg">${['○','△','×'].map(m=>`<button type="button" data-act="mark" data-m="${m}" class="${UI.mark===m?'on':''}">${m}</button>`).join('')}</div>
@@ -655,7 +663,7 @@ V.settings=()=>{
    <div class="btns"><button class="btn" data-act="mdAll">すべてを .md で書き出す</button></div></div>`;
   h+=`<div class="sec"><h2>テーマの管理</h2></div><div class="card">${S.themes.length?S.themes.map((t,i)=>`<div class="kv" style="${i?'':'border:none'}"><span>${esc(t.name)}</span><span><button class="iconbtn o" data-act="themeMenu" data-id="${t.id}">編集</button></span></div>`).join(''):'<div class="empty" style="padding:0">テーマはまだありません。</div>'}</div>`;
   h+=`<div class="sec"><h2>使い方</h2></div><div class="card tap" data-go="guide"><div class="ttl">学習プロトコルを読む</div><div class="meta">3問・白紙想起・分散復習・if-then・一行ログ・90日</div></div>`;
-  h+=`<div class="btns" style="margin-top:28px"><button class="btn danger" data-act="wipe">すべてのデータを消去</button></div><p class="hint" style="text-align:center">LAB NOTE v1.0</p>`;
+  h+=`<div class="btns" style="margin-top:28px"><button class="btn danger" data-act="wipe">すべてのデータを消去</button></div><p class="hint" style="text-align:center">LAB NOTE v1.1</p>`;
   return h;
 };
 V.guide=()=>{
@@ -690,12 +698,14 @@ $('#importFile').addEventListener('change',e=>{
   rd.readAsText(f);e.target.value='';
 });
 
-function formData(){const f=$('#nf');const o={};[...f.elements].forEach(el=>{if(el.name)o[el.name]=el.value});return o}
+function formData(){const f=$('#nf');const o={};[...f.elements].forEach(el=>{if(el.name&&!/^q[123]$/.test(el.name))o[el.name]=el.value});return o}
 function act(k,d,el){
   switch(k){
   case 'back':back();break;
   case 'new':go('edit',{theme:d.theme||undefined,date:d.date||undefined});break;
   case 'timer':startTimer(d.id,+d.min);break;
+  case 'addQ':{const Q=readQs();Q.push({q1:'',q2:'',q3:''});$('#qsets').innerHTML=qsetsHtml(Q);const ls=document.querySelectorAll('#qsets .qset');ls[ls.length-1].querySelector('textarea').focus();break}
+  case 'delQ':{const Q=readQs();const x=Q[+d.k];if((x.q1||x.q2||x.q3)&&!confirm('POINT '+(+d.k+1)+' を削除しますか？'))break;Q.splice(+d.k,1);$('#qsets').innerHTML=qsetsHtml(Q);break}
   case 'reveal':UI.reveal=true;keepInputs(render);break;
   case 'mark':UI.mark=d.m;document.querySelectorAll('[data-act="mark"]').forEach(b=>b.classList.toggle('on',b.dataset.m===d.m));break;
   case 'tag':UI.libTag=d.t||null;render();break;
@@ -708,7 +718,7 @@ function act(k,d,el){
     else{t.name=nm.trim();const ds=prompt('テーマの説明（任意）',t.desc||'');if(ds!==null)t.desc=ds;save();render()}break}
   case 'saveNote':{
     const f=formData();if(!f.title.trim()){toast('タイトルを入力してください');break}
-    const fields={themeId:f.themeId,title:f.title.trim(),date:f.date||today(),srcType:f.srcType,src:f.src.trim(),link:f.link.trim(),tags:splitTags(f.tags),q1:f.q1.trim(),q2:f.q2.trim(),q3:f.q3.trim(),r1:f.r1.trim(),r2:f.r2.trim(),r3:f.r3.trim(),gaps:f.gaps.trim(),memo:f.memo.trim()};
+    const fields={themeId:f.themeId,title:f.title.trim(),date:f.date||today(),srcType:f.srcType,src:f.src.trim(),link:f.link.trim(),tags:splitTags(f.tags),...(()=>{let Q=readQs().map(x=>({q1:x.q1.trim(),q2:x.q2.trim(),q3:x.q3.trim()})).filter((x,k)=>k===0||x.q1||x.q2||x.q3);return {qs:Q,q1:Q[0].q1,q2:Q[0].q2,q3:Q[0].q3}})(),r1:f.r1.trim(),r2:f.r2.trim(),r3:f.r3.trim(),gaps:f.gaps.trim(),memo:f.memo.trim()};
     let n;
     if(d.id){n=note(d.id);const oldDate=n.date;Object.assign(n,fields);n.updated=new Date().toISOString();
       if(oldDate!==n.date&&!n.reviews.some(r=>r.done))n.reviews=makeReviews(n.date)}
