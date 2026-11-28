@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="LAB NOTE">
+<meta name="theme-color" content="#F1EEE8">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>LAB NOTE</title>
+<style>
+:root{
+  --paper:#F1EEE8;--paper2:#F7F5F1;--ink:#1D1D1B;--ink2:#4A4843;--mute:#8F8B84;--line:#CFCAC2;--line2:#E1DDD6;
+  --orange:#DF5830;--orange-soft:rgba(223,88,48,.12);--green:#5E7F5A;--amber:#C99A2E;
+  --mono:"SF Mono","JetBrains Mono","IBM Plex Mono",Menlo,Consolas,monospace;
+  --sans:"Helvetica Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Arial,sans-serif;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{
+  min-height:100vh;
+  background-color:var(--paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(rgba(60,50,40,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(60,50,40,.035) 1px,transparent 1px);
+  background-size:220px 220px,32px 32px,32px 32px;background-attachment:fixed;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+#app{max-width:640px;margin:0 auto;padding:calc(var(--sat) + 14px) 16px calc(var(--sab) + 96px)}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.o{color:var(--orange)}
+.muted{color:var(--mute)}
+.small{font-size:13px}
+/* header */
+.hd{margin:6px 0 18px}
+.hd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px}
+.hd-rule{height:1px;background:var(--ink);margin:8px 0 10px}
+.hd h1{margin:4px 0 0;font-size:28px;font-weight:700;line-height:1.3;letter-spacing:.01em;word-break:break-word}
+.hd .sub{margin-top:6px;color:var(--ink2);font-size:14px}
+.iconbtn{border:none;background:none;padding:6px 8px;margin:-6px -8px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--ink2);cursor:pointer}
+.iconbtn.o{color:var(--orange)}
+/* sections */
+.sec{margin:22px 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sec h2{margin:0;font-size:17px;font-weight:700}
+.card{background:var(--paper2);border:1px solid var(--line2);border-radius:12px;padding:14px 16px;margin:10px 0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 22px -16px rgba(50,35,20,.35),0 1px 3px rgba(50,35,20,.06)}
+.card.focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(223,88,48,.10),0 10px 22px -14px rgba(223,88,48,.45)}
+.card.tap{cursor:pointer}
+.card.tap:active{transform:scale(.99)}
+.row{display:flex;align-items:center;gap:10px}
+.row.sb{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.ttl{font-weight:700;font-size:16px;line-height:1.4;word-break:break-word}
+.meta{font-size:12px;color:var(--mute);margin-top:3px}
+.empty{color:var(--mute);font-size:14px;padding:14px 2px;line-height:1.7}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:3px 8px;border-radius:5px;background:var(--orange);color:#fff;white-space:nowrap}
+.tag.g{background:#D9D4CC;color:var(--ink)}
+.tag.line{background:none;border:1px solid var(--line);color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;min-height:32px;padding:0 13px;border-radius:16px;border:1px solid #BDB7AE;font-size:13px;font-weight:600;background:#ECE9E3;color:var(--ink2);cursor:pointer}
+.chip.p{background:var(--orange);border-color:var(--orange);color:#fff}
+.chip.sm{min-height:24px;padding:0 9px;font-size:12px;font-weight:500}
+.scroll-x{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroll-x::-webkit-scrollbar{display:none}
+.scroll-x .chip{flex:none}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.btn.o{background:var(--orange);border-color:var(--orange)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.danger{background:transparent;color:#B23A1E;border-color:#D9A595}
+.btn.block{width:100%}
+.btn.sm{min-height:34px;padding:0 13px;font-size:13px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btns .btn{flex:1}
+/* form */
+label.f{display:block;margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--ink2)}
+label.f .mono{margin-left:6px}
+.hint{font-size:12px;color:var(--mute);margin:4px 0 0;line-height:1.6}
+input[type=text],input[type=date],input[type=search],input[type=url],textarea,select{
+  width:100%;border:1px solid var(--line);border-radius:10px;background:#FBFAF8;padding:11px 12px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+textarea{min-height:76px;resize:vertical;line-height:1.6}
+input:focus,textarea:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-soft)}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+.q{display:flex;gap:10px;align-items:flex-start}
+.q .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.q .num.o{background:var(--orange)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#FBFAF8}
+.seg button{flex:1;border:none;background:none;min-height:48px;font-size:20px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:#fff}
+/* content display */
+.block-lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--orange);margin:14px 0 4px}
+.block-txt{white-space:pre-wrap;line-height:1.75;font-size:15px;word-break:break-word}
+.block-txt.mt{color:var(--mute)}
+.divider{height:1px;background:var(--line);margin:14px 0}
+/* timeline */
+.tl{position:relative;margin:6px 0 0 6px;padding-left:20px;border-left:1px solid var(--line)}
+.tl-i{position:relative;padding:8px 0}
+.tl-i::before{content:"";position:absolute;left:-26px;top:13px;width:11px;height:11px;border-radius:50%;background:var(--paper);border:1.5px solid var(--mute)}
+.tl-i.done::before{background:var(--ink);border-color:var(--ink)}
+.tl-i.due::before{background:var(--orange);border-color:var(--orange);box-shadow:0 0 0 4px var(--orange-soft)}
+.tl-i .ttl{font-size:14px}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dow{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-align:center;color:var(--mute);padding:4px 0}
+.cal .d{aspect-ratio:1/1.08;border-radius:9px;background:rgba(247,245,241,.7);border:1px solid var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5px;font-size:13px;font-variant-numeric:tabular-nums;cursor:pointer;position:relative}
+.cal .d.out{opacity:.35}
+.cal .d.today{border-color:var(--ink);font-weight:700}
+.cal .d.sel{outline:2px solid var(--orange);outline-offset:1px}
+.cal .d.l1{background:rgba(223,88,48,.16)}
+.cal .d.l2{background:rgba(223,88,48,.34)}
+.cal .d.l3{background:var(--orange);color:#fff;border-color:var(--orange)}
+.cal .dots{display:flex;gap:3px;margin-top:auto;margin-bottom:6px}
+.cal .dot{width:5px;height:5px;border-radius:50%;background:var(--ink)}
+.cal .dot.s{background:none;border:1px solid var(--ink2)}
+.cal .d.l3 .dot{background:#fff}.cal .d.l3 .dot.s{background:none;border-color:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* habit grid */
+.hg{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin-top:10px}
+.hg i{aspect-ratio:1;border-radius:3px;background:#E6E2DB;display:block}
+.hg i.ok{background:var(--ink)}
+.hg i.mid{background:var(--amber)}
+.hg i.ng{background:#fff;border:1px solid #C9B7AE}
+.hg i.fut{background:transparent;border:1px dashed #D5D0C8}
+.hg i.now{outline:2px solid var(--orange);outline-offset:1px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat .card{margin:0;padding:12px}
+.stat .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.bar{height:4px;background:#E2DED7;border-radius:2px;overflow:hidden;margin-top:8px}
+.bar b{display:block;height:100%;background:var(--orange)}
+/* timer */
+.timer{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;background:rgba(255,255,255,.4)}
+.timer .t{font-family:var(--mono);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.timer.run{border-color:var(--orange)}
+.timer.run .t{color:var(--orange)}
+.timer.end{border-style:solid;border-color:var(--orange);background:var(--orange-soft)}
+.reveal{border:1px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mute);font-size:14px}
+/* tabbar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(241,238,232,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(var(--sab) + 6px)}
+.tabbar .in{max-width:640px;margin:0 auto;display:flex}
+.tabbar button{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer;color:var(--mute)}
+.tabbar button svg{width:22px;height:22px}
+.tabbar button span{font-size:10px;font-weight:600}
+.tabbar button.on{color:var(--ink)}
+.tabbar button.on svg{color:var(--orange)}
+.tabbar .badge{position:absolute;margin-left:18px;margin-top:-2px;min-width:16px;height:16px;border-radius:8px;background:var(--orange);color:#fff;font-size:10px;font-family:var(--mono);display:flex;align-items:center;justify-content:center;padding:0 4px}
+.fab{position:fixed;right:max(16px,calc(50% - 304px));bottom:calc(var(--sab) + 78px);z-index:41;width:56px;height:56px;border-radius:50%;border:none;background:var(--orange);color:#fff;font-size:30px;line-height:1;box-shadow:0 10px 24px -8px rgba(223,88,48,.7);cursor:pointer}
+#toast{position:fixed;left:50%;bottom:calc(var(--sab) + 150px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:86vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.guide p,.guide li{line-height:1.8;font-size:14px;color:var(--ink2)}
+.guide ul,.guide ol{padding-left:20px;margin:6px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl td{border-top:1px solid var(--line2);padding:8px 4px;vertical-align:top;line-height:1.6}
+.tbl td:first-child{white-space:nowrap;font-weight:700;color:var(--orange);font-family:var(--mono);font-size:12px}
+.logline{font-family:var(--mono);font-size:12px;line-height:1.7;word-break:break-all;color:var(--ink2)}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0;border-top:1px solid var(--line2)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<button class="fab" id="fab" aria-label="学んだことを記録">+</button>
+<nav class="tabbar"><div class="in" id="tabs"></div></nav>
+<div id="toast"></div>
+<input type="file" id="importFile" accept="application/json,.json" style="display:none">
+
+<script>
+(function(){
+'use strict';
+/* ================= storage ================= */
+const KEY='labnote.v1';
+const STAGES=[
+  {off:0, name:'当日', en:'DAY 0', task:'3分白紙想起', desc:'何も見ずに「明日使える行動・効く理由・使う場面」を書き出す。出てこなかった所が足りない知識。', mode:'recall', min:3},
+  {off:1, name:'翌日', en:'DAY 1', task:'聞き直し・読み返し', desc:'同じ素材を音声で聞き流すか、ざっと読み返しながら内容をなんとなく思い出す。移動中でよい。', mode:'light', min:0},
+  {off:3, name:'3日後', en:'DAY 3', task:'2〜3分白紙想起', desc:'見ずに思い出す。詰まった箇所だけ素材やAIで確認する。', mode:'recall', min:2},
+  {off:7, name:'1週間後', en:'DAY 7', task:'AI確認問題5問', desc:'実行ログを見返し、AIに確認問題を5問作らせて解き、答え合わせをする。', mode:'quiz', min:0},
+  {off:30,name:'1ヶ月後',en:'DAY 30',task:'習慣化レビュー', desc:'続いた行動と定着しなかった行動を分析し、次の1ヶ月の方針を決める。', mode:'habit', min:0}
+];
+const SRC=['動画','本','論文','講義・研修','記事','仕事・臨床','その他'];
+function blank(){return {version:1,themes:[],notes:[],plans:[],logs:[],settings:{lastBackup:null}}}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
+['themes','notes','plans','logs'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});
+S.settings=S.settings||{lastBackup:null};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存に失敗しました。バックアップを書き出してください')}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* ================= utils ================= */
+const $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+function ymd(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function addDays(s,n){const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)}
+function diffDays(a,b){return Math.round((parse(b)-parse(a))/86400000)}
+const WD='日月火水木金土';
+function jp(s,withWd){const d=parse(s);return (d.getMonth()+1)+'月'+d.getDate()+'日'+(withWd?'（'+WD[d.getDay()]+'）':'')}
+function jpY(s){const d=parse(s);return d.getFullYear()+'年'+jp(s,true)}
+function today(){return ymd()}
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);toast('コピーしました');return}catch(e){}
+  const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,ta.value.length);
+  try{document.execCommand('copy');toast('コピーしました')}catch(e){toast('コピーできませんでした')}
+  ta.remove();
+}
+async function shareFile(name,text,mime){
+  const blob=new Blob([text],{type:mime});
+  try{
+    const file=new File([blob],name,{type:mime});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return true}
+  }catch(e){if(e&&e.name==='AbortError')return false}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return true;
+}
+function splitTags(s){return [...new Set(String(s||'').split(/[,、，\s#]+/).map(t=>t.trim()).filter(Boolean))]}
+
+/* ================= model helpers ================= */
+const theme=id=>S.themes.find(t=>t.id===id);
+const note=id=>S.notes.find(n=>n.id===id);
+const plan=id=>S.plans.find(p=>p.id===id);
+function themeName(id){const t=theme(id);return t?t.name:'未分類'}
+function makeReviews(date){return STAGES.map((s,i)=>({stage:i,due:addDays(date,s.off),done:null,mark:null,memo:''}))}
+function allTags(){const m={};S.notes.forEach(n=>(n.tags||[]).forEach(t=>m[t]=(m[t]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+function dueReviews(day){
+  day=day||today();const out=[];
+  S.notes.forEach(n=>{const r=(n.reviews||[]).find(r=>!r.done);if(r&&r.due<=day)out.push({n,r})});
+  return out.sort((a,b)=>a.r.due.localeCompare(b.r.due));
+}
+function upcoming(days){
+  const t=today(),end=addDays(t,days),out=[];
+  S.notes.forEach(n=>{const r=(n.reviews||[]).find(r=>!r.done);if(r&&r.due>t&&r.due<=end)out.push({n,r})});
+  return out.sort((a,b)=>a.r.due.localeCompare(b.r.due));
+}
+function completeReview(n,i,mark,memo,extra){
+  const r=n.reviews[i];const t=today();
+  r.done=t;r.mark=mark;r.memo=memo||'';if(extra)Object.assign(r,extra);
+  for(let j=i+1;j<n.reviews.length;j++){if(!n.reviews[j].done)n.reviews[j].due=addDays(t,STAGES[j].off-STAGES[i].off)}
+  save();
+}
+function planDay(p,d){return diffDays(p.start,d||today())+1}
+function planLogs(p){return S.logs.filter(l=>l.planId===p.id)}
+function logFor(p,d){return S.logs.find(l=>l.planId===p.id&&l.date===d)}
+function phase(day){
+  if(day<=14)return {n:'PHASE 1',t:'最初の14日：行動を異常なほど小さく',d:'笑えるくらい小さくてよい。量より「毎日やる」を優先する。'};
+  if(day<=30)return {n:'PHASE 2',t:'〜30日：合図（時間と場所）を固定',d:'量は増やさない。新しい知識より、同じ合図での反復を優先する。'};
+  if(day<=90)return {n:'PHASE 3',t:'30〜90日：週ごとに見直して少しずつ増やす',d:'安定していれば少し増やす。△×が増えたら量を戻す。'};
+  return {n:'AUTO',t:'90日達成：考えずにできる状態か確認',d:'自動化できていれば次のスキルへ。不安定なら合図を見直して継続。'};
+}
+function weekStats(p){
+  const t=today();let ok=0,mid=0,ng=0;
+  for(let i=0;i<7;i++){const l=logFor(p,addDays(t,-i));if(!l)continue;if(l.mark==='○')ok++;else if(l.mark==='△')mid++;else if(l.mark==='×')ng++}
+  return {ok,mid,ng};
+}
+function logLine(l){
+  const p=plan(l.planId);const n=p&&p.noteId?note(p.noteId):null;
+  return [l.date,n?n.title:'—',p?(p.ifText+'→'+p.thenText):'—',l.mark||'—',l.obstacle||'—',l.fix||'そのまま'].join('｜');
+}
+
+/* ================= export ================= */
+function noteMd(n){
+  const L=[];
+  L.push('---');L.push('title: "'+String(n.title).replace(/"/g,'\\"')+'"');L.push('date: '+n.date);
+  L.push('theme: "'+themeName(n.themeId).replace(/"/g,'\\"')+'"');
+  L.push('tags: ['+(n.tags||[]).map(t=>'"'+t.replace(/"/g,'')+'"').join(', ')+']');
+  if(n.srcType||n.src)L.push('source: "'+[n.srcType,n.src].filter(Boolean).join(' / ').replace(/"/g,'\\"')+'"');
+  L.push('---','', '# '+n.title,'');
+  L.push('## 3問プロトコル','- **一番のポイント（主張）**：'+(n.q1||''),'- **その根拠**：'+(n.q2||''),'- **自分はどこで使えるか**：'+(n.q3||''),'');
+  if(n.r1||n.r2||n.r3){L.push('## 白紙想起','- **明日使える行動**：'+(n.r1||''),'- **効く理由**：'+(n.r2||''),'- **使う場面**：'+(n.r3||''),'');}
+  if(n.gaps)L.push('## 出てこなかった部分（要確認）',n.gaps,'');
+  if(n.memo)L.push('## メモ',n.memo,'');
+  const ps=S.plans.filter(p=>p.noteId===n.id);
+  if(ps.length){L.push('## if-thenプラン');ps.forEach(p=>L.push('- '+p.ifText+' → '+p.thenText+'（開始 '+p.start+'）'));L.push('');}
+  L.push('## 復習記録');
+  n.reviews.forEach((r,i)=>L.push('- '+STAGES[i].name+'（'+STAGES[i].task+'）：'+(r.done?('済 '+r.done+' '+(r.mark||'')+(r.memo?' / '+r.memo.replace(/\n/g,' '):'')):('予定 '+r.due))));
+  return L.join('\n');
+}
+function allMd(){
+  const parts=['# LAB NOTE 学習ノート書き出し（'+today()+'）',''];
+  const groups=[...S.themes.map(t=>t.id),null];
+  groups.forEach(tid=>{
+    const ns=S.notes.filter(n=>(n.themeId||null)===tid||(tid===null&&!theme(n.themeId))).sort((a,b)=>a.date.localeCompare(b.date));
+    if(!ns.length)return;
+    parts.push('','# '+(tid?themeName(tid):'未分類'),'');
+    ns.forEach(n=>{parts.push(noteMd(n).replace(/^---[\s\S]*?---\n\n# /,'## ').replace(/\n## /g,'\n### '),'')});
+  });
+  if(S.logs.length){parts.push('','# 一行ログ','','日付｜ノート｜行動（if-then）｜○△×｜邪魔したもの｜明日の修正');
+    S.logs.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(l=>parts.push(logLine(l)));}
+  return parts.join('\n');
+}
+function aiPrompt(n){
+  return ['以下は私が学んだ内容のメモです。理解度と、生活・仕事で使えるかを確認する確認問題を5問作ってください。',
+  '条件：',
+  '- 選択式と記述式を混ぜる（うち1問は「自分の場面でどう使うか」を問う応用問題）',
+  '- まず問題だけを出し、私が回答した後に、答え合わせと解説、理解が浅い箇所の指摘をする',
+  '- メモに書かれていない事実を断定しない。不確かなものは「確認が必要」と明示する','',
+  '# '+n.title,'テーマ：'+themeName(n.themeId)+((n.tags||[]).length?'　タグ：'+n.tags.join(', '):''),
+  n.q1?'主張：'+n.q1:'',n.q2?'根拠：'+n.q2:'',n.q3?'使う場面：'+n.q3:'',
+  n.r1?'明日使える行動：'+n.r1:'',n.r2?'効く理由：'+n.r2:'',n.r3?'使う場面（具体）：'+n.r3:'',
+  n.gaps?'思い出せなかった部分：'+n.gaps:'',n.memo?'メモ：\n'+n.memo:''].filter(x=>x!=='').join('\n');
+}
+
+/* ================= timer ================= */
+let TM={id:null,left:0,total:0,iv:null};
+function beep(){try{const C=window.AudioContext||window.webkitAudioContext;const c=new C();[0,.25,.5].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.2,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.2);o.start(c.currentTime+t);o.stop(c.currentTime+t+.22)})}catch(e){}}
+function timerHtml(id,min){
+  const run=TM.id===id;const left=run?TM.left:min*60;
+  return `<div class="timer ${run?(TM.left>0?'run':'end'):''}" id="tm-${id}"><div><div class="mono">BLANK RECALL TIMER</div><div class="t" id="tmt-${id}">${fmt(left)}</div></div>
+  <button class="btn sm ${run&&TM.left>0?'ghost':'o'}" data-act="timer" data-id="${id}" data-min="${min}">${run&&TM.left>0?'止める':(run?'もう一度':'スタート')}</button></div>`;
+}
+function fmt(s){return pad(Math.floor(s/60))+':'+pad(s%60)}
+function startTimer(id,min){
+  if(TM.iv){clearInterval(TM.iv)}
+  if(TM.id===id&&TM.left>0){TM={id:null,left:0,total:0,iv:null};refreshTimer(id,min);return}
+  TM={id,left:min*60,total:min*60,iv:null};
+  TM.iv=setInterval(()=>{TM.left--;const el=document.getElementById('tmt-'+id);if(el)el.textContent=fmt(Math.max(0,TM.left));
+    if(TM.left<=0){clearInterval(TM.iv);TM.iv=null;beep();toast('3分経過。出てこなかった所をメモしましょう');refreshTimer(id,min)}},1000);
+  refreshTimer(id,min);
+}
+function refreshTimer(id,min){const el=document.getElementById('tm-'+id);if(el)el.outerHTML=timerHtml(id,min)}
+
+/* ================= router ================= */
+let stack=[{v:'today'}];
+let UI={libTag:null,libQ:'',calM:null,calSel:today(),reveal:false,mark:null};
+const cur=()=>stack[stack.length-1];
+function go(v,p,replace){const e=Object.assign({v},p||{});if(replace)stack[stack.length-1]=e;else stack.push(e);UI.reveal=false;UI.mark=null;render();window.scrollTo(0,0)}
+function back(){if(stack.length>1)stack.pop();UI.reveal=false;UI.mark=null;render();window.scrollTo(0,0)}
+function tab(v){stack=[{v}];UI.reveal=false;render();window.scrollTo(0,0)}
+const ROOT={today:1,library:1,calendar:1,habits:1,settings:1};
+
+const ICONS={
+ today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+ library:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="6" height="16" rx="1"/><rect x="12" y="4" width="4" height="16" rx="1"/><path d="M18 5l2.5 14.5"/></svg>',
+ calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+ habits:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12.5l4.5 4.5L20 6"/></svg>',
+ settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg>'
+};
+function renderTabs(){
+  const root=stack[0].v;const due=dueReviews().length;
+  const T=[['today','今日'],['library','ライブラリ'],['calendar','カレンダー'],['habits','習慣'],['settings','設定']];
+  $('#tabs').innerHTML=T.map(([k,l])=>`<button class="${root===k?'on':''}" data-tab="${k}">${ICONS[k]}${k==='today'&&due?`<b class="badge">${due}</b>`:''}<span>${l}</span></button>`).join('');
+  const v=cur().v;$('#fab').style.display=(['today','library','calendar','theme'].includes(v))?'':'none';
+}
+function hd(en,title,sub,right){
+  const isRoot=stack.length===1;
+  return `<header class="hd"><div class="hd-top">${isRoot?`<span class="mono">LAB NOTE / ${en}</span>`:`<button class="iconbtn" data-act="back">‹ BACK</button>`}${right||''}</div>
+  <div class="hd-rule"></div>${isRoot?'':`<div class="mono">${en}</div>`}<h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</header>`;
+}
+function render(){
+  const c=cur();const f=V[c.v]||V.today;
+  $('#app').innerHTML=f(c);renderTabs();
+}
+
+/* ================= views ================= */
+const V={};
+function noteCard(n,extra){
+  const r=(n.reviews||[]).find(r=>!r.done);const doneN=(n.reviews||[]).filter(r=>r.done).length;
+  return `<div class="card tap" data-go="note" data-id="${n.id}">
+   <div class="row sb"><span class="mono">${esc(themeName(n.themeId))} · ${jp(n.date)}</span><span class="mono">${doneN}/5</span></div>
+   <div class="ttl" style="margin-top:4px">${esc(n.title)}</div>
+   ${n.q1?`<div class="meta" style="color:var(--ink2);font-size:13px;margin-top:4px">${esc(n.q1.length>70?n.q1.slice(0,70)+'…':n.q1)}</div>`:''}
+   ${(n.tags||[]).length?`<div class="chips">${n.tags.map(t=>`<span class="chip sm">#${esc(t)}</span>`).join('')}</div>`:''}
+   ${extra||''}</div>`;
+}
+V.today=()=>{
+  const t=today();const due=dueReviews();const up=upcoming(7);
+  const plans=S.plans.filter(p=>p.active);
+  let h=hd('TODAY',jp(t,true),greeting());
+  // backup reminder
+  const lb=S.settings.lastBackup;
+  if(S.notes.length&&(!lb||diffDays(lb,t)>=14)){
+    h+=`<div class="card focus"><div class="row sb"><div class="grow"><div class="mono o">BACKUP</div><div class="small" style="margin-top:4px">${lb?'最後のバックアップから'+diffDays(lb,t)+'日経過しています。':'まだバックアップがありません。'}データはこのiPhoneの中だけにあります。</div></div><button class="btn sm o" data-act="backup">書き出す</button></div></div>`;
+  }
+  h+=`<div class="sec"><h2>今日の復習</h2><span class="mono">${due.length} ITEMS</span></div>`;
+  if(!due.length)h+=`<div class="empty">今日やる復習はありません。${S.notes.length?'':'右下の「＋」から、今日学んだことを記録しましょう。'}</div>`;
+  due.forEach(({n,r})=>{const s=STAGES[r.stage];const late=diffDays(r.due,t);
+    h+=`<div class="card tap ${late>0?'':'focus'}" data-go="review" data-id="${n.id}" data-stage="${r.stage}">
+      <div class="row sb"><span><span class="tag">${s.en}</span> <span class="tag g">${s.task}</span></span>${late>0?`<span class="mono o">${late}日遅れ</span>`:''}</div>
+      <div class="ttl" style="margin-top:8px">${esc(n.title)}</div><div class="meta">${esc(themeName(n.themeId))} · ${jp(n.date)}に学習</div></div>`});
+  // nightly log
+  if(plans.length){
+    h+=`<div class="sec"><h2>今日のif-then</h2><span class="mono">ONE-LINE LOG</span></div>`;
+    plans.forEach(p=>{const l=logFor(p,t);const d=planDay(p);
+      h+=`<div class="card tap" data-go="plan" data-id="${p.id}"><div class="row sb"><span class="mono">DAY ${Math.max(1,d)} / 90</span>${l?`<span class="tag ${l.mark==='○'?'':'g'}">${l.mark} 記録済</span>`:'<span class="tag line">夜に1分で記録</span>'}</div>
+      <div style="margin-top:6px;line-height:1.6"><b>${esc(p.ifText)}</b><span class="o"> → </span>${esc(p.thenText)}</div></div>`});
+  }
+  if(up.length){
+    h+=`<div class="sec"><h2>これからの復習</h2><span class="mono">NEXT 7 DAYS</span></div><div class="card">`;
+    up.forEach(({n,r},i)=>{h+=`<div class="row sb" style="padding:7px 0;${i?'border-top:1px solid var(--line2)':''}" data-go="note" data-id="${n.id}"><div class="grow"><div class="small" style="font-weight:700">${esc(n.title)}</div><div class="meta">${STAGES[r.stage].task}</div></div><span class="mono">${jp(r.due)}</span></div>`});
+    h+=`</div>`;
+  }
+  // recent
+  const recent=S.notes.slice().sort((a,b)=>(b.created||'').localeCompare(a.created||'')).slice(0,3);
+  if(recent.length){h+=`<div class="sec"><h2>最近の記録</h2></div>`;recent.forEach(n=>h+=noteCard(n))}
+  if(!S.notes.length){
+    h+=`<div class="sec"><h2>はじめに</h2><span class="mono">HOW TO</span></div><div class="card guide">
+    <p style="margin-top:0"><b>想起 → 実験 → 記録 → 再想起</b> のサイクルで、学んだことを行動と習慣に変えるノートです。</p>
+    <ol><li>＋で記録：テーマ（親）を選び、各論（子）として3問に1行ずつ答える</li><li>3分白紙想起：見ずに書き出す</li><li>if-thenプランを1つ作り、声に出してリハーサル</li><li>夜に一行ログ。復習は自動で「今日の復習」に出ます</li></ol>
+    <div class="btns"><button class="btn ghost" data-go="guide">プロトコルを読む</button><button class="btn o" data-act="new">最初の記録</button></div></div>`;
+  }
+  return h;
+};
+function greeting(){const n=S.notes.length;const w=S.notes.filter(x=>diffDays(x.date,today())<7&&diffDays(x.date,today())>=0).length;return n?`ノート ${n}件 · 今週の学習 ${w}件`:'見た量ではなく、思い出した回数で価値が決まります。'}
+
+V.library=()=>{
+  let h=hd('LIBRARY','ライブラリ','大きなテーマ（親）と、各論（子）',`<button class="iconbtn o" data-act="newTheme">＋ テーマ</button>`);
+  h+=`<input type="search" id="libQ" placeholder="タイトル・本文を検索" value="${esc(UI.libQ)}">`;
+  const tags=allTags();
+  if(tags.length)h+=`<div class="scroll-x" style="margin-top:10px"><span class="chip ${UI.libTag?'':'p'}" data-act="tag" data-t="">すべて</span>${tags.map(t=>`<span class="chip ${UI.libTag===t?'p':''}" data-act="tag" data-t="${esc(t)}">#${esc(t)}</span>`).join('')}</div>`;
+  h+=`<div id="libList">${libList()}</div>`;
+  return h;
+};
+function libList(){
+  let h='';const q=UI.libQ.trim().toLowerCase();
+  if(q||UI.libTag){
+    const ns=S.notes.filter(n=>{
+      if(UI.libTag&&!(n.tags||[]).includes(UI.libTag))return false;
+      if(q){const hay=[n.title,n.q1,n.q2,n.q3,n.r1,n.r2,n.r3,n.memo,n.gaps,n.src,(n.tags||[]).join(' '),themeName(n.themeId)].join(' ').toLowerCase();if(!hay.includes(q))return false}
+      return true}).sort((a,b)=>b.date.localeCompare(a.date));
+    h+=`<div class="sec"><h2>${UI.libTag?'#'+esc(UI.libTag):'検索結果'}</h2><span class="mono">${ns.length} NOTES</span></div>`;
+    if(UI.libTag&&ns.length){h+=`<button class="btn sm ghost" data-act="tagMd" data-t="${esc(UI.libTag)}" style="margin-bottom:4px">このタグをMarkdownでまとめる</button>`}
+    if(!ns.length)h+=`<div class="empty">該当するノートはありません。</div>`;
+    ns.forEach(n=>h+=noteCard(n));
+    return h;
+  }
+  h+=`<div class="sec"><h2>テーマ</h2><span class="mono">${S.themes.length} THEMES</span></div>`;
+  if(!S.themes.length)h+=`<div class="empty">まだテーマがありません。「＋ テーマ」で、例えば「学習法」「理学療法」「筋トレ」などの大きな分類を作ります。</div>`;
+  S.themes.forEach(t=>{const ns=S.notes.filter(n=>n.themeId===t.id);const last=ns.map(n=>n.date).sort().pop();
+    const tg={};ns.forEach(n=>(n.tags||[]).forEach(x=>tg[x]=(tg[x]||0)+1));const top=Object.entries(tg).sort((a,b)=>b[1]-a[1]).slice(0,4);
+    h+=`<div class="card tap" data-go="theme" data-id="${t.id}"><div class="row sb"><div class="ttl">${esc(t.name)}</div><span class="big" style="font-size:22px">${ns.length}</span></div>
+    <div class="meta">${last?'最終更新 '+jp(last):'各論なし'}</div>${top.length?`<div class="chips">${top.map(x=>`<span class="chip sm">#${esc(x[0])}</span>`).join('')}</div>`:''}</div>`});
+  const orphan=S.notes.filter(n=>!theme(n.themeId));
+  if(orphan.length){h+=`<div class="card tap" data-go="theme" data-id=""><div class="row sb"><div class="ttl">未分類</div><span class="big" style="font-size:22px">${orphan.length}</span></div></div>`}
+  return h;
+}
+V.theme=(c)=>{
+  const t=theme(c.id);const ns=S.notes.filter(n=>c.id?n.themeId===c.id:!theme(n.themeId)).sort((a,b)=>b.date.localeCompare(a.date));
+  let h=hd('THEME',t?esc(t.name):'未分類',`各論 ${ns.length}件`,t?`<button class="iconbtn" data-act="themeMenu" data-id="${t.id}">編集</button>`:'');
+  if(t&&t.desc)h+=`<div class="card"><div class="block-txt">${esc(t.desc)}</div></div>`;
+  h+=`<button class="btn o block" data-act="new" data-theme="${c.id||''}">＋ このテーマに各論を追加</button>`;
+  if(!ns.length)h+=`<div class="empty">まだ各論がありません。</div>`;
+  let lastM='';ns.forEach(n=>{const m=n.date.slice(0,7);if(m!==lastM){lastM=m;h+=`<div class="sec"><span class="mono">${m.replace('-','.')}</span></div>`}h+=noteCard(n)});
+  return h;
+};
+V.note=(c)=>{
+  const n=note(c.id);if(!n)return hd('NOTE','見つかりません');
+  let h=hd('NOTE · '+esc(themeName(n.themeId)),esc(n.title),`${jpY(n.date)}に学習${n.srcType||n.src?' · '+esc([n.srcType,n.src].filter(Boolean).join(' / ')):''}`,`<button class="iconbtn o" data-go="edit" data-id="${n.id}">編集</button>`);
+  if((n.tags||[]).length)h+=`<div class="chips" style="margin-top:-6px">${n.tags.map(t=>`<span class="chip sm" data-act="gotag" data-t="${esc(t)}">#${esc(t)}</span>`).join('')}</div>`;
+  const nx=n.reviews.find(r=>!r.done);
+  if(nx&&nx.due<=today())h+=`<button class="btn o block" style="margin-top:14px" data-go="review" data-id="${n.id}" data-stage="${nx.stage}">${STAGES[nx.stage].name}の復習を始める（${STAGES[nx.stage].task}）</button>`;
+  h+=`<div class="card"><div class="mono">3-QUESTION PROTOCOL</div>
+   ${blk('一番のポイント（主張）',n.q1)}${blk('その根拠',n.q2)}${blk('自分はどこで使えるか',n.q3)}</div>`;
+  if(n.r1||n.r2||n.r3||n.gaps)h+=`<div class="card"><div class="mono">BLANK RECALL</div>${blk('明日使える行動',n.r1)}${blk('効く理由（自分の言葉で）',n.r2)}${blk('使う場面（具体的に）',n.r3)}${n.gaps?blk('出てこなかった部分',n.gaps):''}</div>`;
+  if(n.memo)h+=`<div class="card"><div class="mono">MEMO</div><div class="block-txt" style="margin-top:8px">${esc(n.memo)}</div></div>`;
+  if(n.link)h+=`<div class="card"><div class="mono">LINK</div><div class="block-txt" style="margin-top:6px"><a href="${esc(n.link)}" target="_blank" rel="noopener" style="color:var(--orange);word-break:break-all">${esc(n.link)}</a></div></div>`;
+  // plans
+  const ps=S.plans.filter(p=>p.noteId===n.id);
+  h+=`<div class="sec"><h2>if-thenプラン</h2><button class="iconbtn o" data-go="planEdit" data-note="${n.id}">＋ 作る</button></div>`;
+  if(!ps.length)h+=`<div class="empty" style="padding-top:0">この知識を24時間以内に試す行動を1つ決めましょう。</div>`;
+  ps.forEach(p=>h+=`<div class="card tap" data-go="plan" data-id="${p.id}"><div style="line-height:1.6"><b>${esc(p.ifText)}</b><span class="o"> → </span>${esc(p.thenText)}</div><div class="meta">${p.active?'実行中':'終了'} · ${jp(p.start)}開始 · ログ ${planLogs(p).length}件</div></div>`);
+  // timeline
+  h+=`<div class="sec"><h2>分散復習</h2><span class="mono">SPACED REVIEW</span></div><div class="card"><div class="tl">`;
+  n.reviews.forEach((r,i)=>{const s=STAGES[i];const isDue=!r.done&&r.due<=today();
+    h+=`<div class="tl-i ${r.done?'done':isDue?'due':''}" ${!r.done&&isDue?`data-go="review" data-id="${n.id}" data-stage="${i}" style="cursor:pointer"`:''}><div class="row sb"><span class="ttl">${s.name}　<span class="muted" style="font-weight:500">${s.task}</span></span><span class="mono">${r.done?'DONE '+(r.mark||''):jp(r.due)}</span></div>${r.memo?`<div class="meta" style="white-space:pre-wrap">${esc(r.memo)}</div>`:''}${r.done&&r.recall?`<div class="meta">想起メモ：${esc(r.recall.slice(0,60))}${r.recall.length>60?'…':''}</div>`:''}</div>`});
+  h+=`</div></div>`;
+  h+=`<div class="btns"><button class="btn" data-act="ai" data-id="${n.id}">AI確認問題プロンプトをコピー</button></div>
+  <div class="btns"><button class="btn ghost" data-act="mdCopy" data-id="${n.id}">Markdownをコピー</button><button class="btn ghost" data-act="mdFile" data-id="${n.id}">.mdで書き出す</button></div>
+  <div class="btns"><button class="btn danger" data-act="delNote" data-id="${n.id}">このノートを削除</button></div>`;
+  return h;
+};
+function blk(l,t){return `<div class="block-lbl">${l}</div><div class="block-txt ${t?'':'mt'}">${t?esc(t):'未記入'}</div>`}
+
+/* ---- edit ---- */
+V.edit=(c)=>{
+  const isNew=!c.id;const n=isNew?{themeId:c.theme||(S.themes[0]&&S.themes[0].id)||'',title:'',date:c.date||today(),tags:[],srcType:'動画',src:'',link:'',q1:'',q2:'',q3:'',r1:'',r2:'',r3:'',gaps:'',memo:''}:note(c.id);
+  if(!n)return hd('EDIT','見つかりません');
+  const tags=allTags();
+  let h=hd(isNew?'NEW NOTE':'EDIT',isNew?'学んだことを記録':'ノートを編集','',`<button class="iconbtn o" data-act="saveNote" data-id="${c.id||''}">保存</button>`);
+  h+=`<form id="nf" onsubmit="return false">
+  <div class="card">
+   <label class="f">テーマ（親）</label>
+   <div class="row"><select name="themeId" class="grow"><option value="">未分類</option>${S.themes.map(t=>`<option value="${t.id}" ${t.id===n.themeId?'selected':''}>${esc(t.name)}</option>`).join('')}</select><button class="btn sm ghost" type="button" data-act="quickTheme">＋新規</button></div>
+   <label class="f">各論のタイトル（子）</label><input type="text" name="title" value="${esc(n.title)}" placeholder="例：分散学習のタイムライン">
+   <div class="row" style="gap:8px"><div class="grow"><label class="f">学んだ日</label><input type="date" name="date" value="${n.date}"></div><div class="grow"><label class="f">素材の種類</label><select name="srcType">${SRC.map(s=>`<option ${s===n.srcType?'selected':''}>${s}</option>`).join('')}</select></div></div>
+   <label class="f">素材名</label><input type="text" name="src" value="${esc(n.src)}" placeholder="動画名・書名・論文名など">
+   <label class="f">リンク<span class="mono">OPTIONAL</span></label><input type="url" name="link" value="${esc(n.link||'')}" placeholder="https://">
+   <label class="f">タグ<span class="mono">スペース・読点区切り</span></label><input type="text" name="tags" id="tagsIn" value="${esc((n.tags||[]).join(' '))}" placeholder="例：記憶 習慣化 臨床">
+   ${tags.length?`<div class="chips" id="tagSug">${tags.slice(0,20).map(t=>`<span class="chip sm" data-act="addTag" data-t="${esc(t)}">#${esc(t)}</span>`).join('')}</div>`:''}
+  </div>
+  <div class="card"><div class="mono">STEP 1 · 3-QUESTION PROTOCOL</div><p class="hint">10〜20分ごと、またはチャプターごとに止めて、各1分・1行で答える。</p>
+   ${qa(1,'一番のポイント（主張）は何か','q1',n.q1)}${qa(2,'その根拠は何か','q2',n.q2)}${qa(3,'自分はどこで使えるか','q3',n.q3)}</div>
+  <div class="card"><div class="mono">STEP 2 · 3-MIN BLANK RECALL</div><p class="hint">見終わったら素材を閉じ、何も見ずに書く。出てこなくなるまで繰り返す。</p>
+   ${timerHtml('edit',3)}
+   ${qa('A','明日使える行動を1つ','r1',n.r1,true)}${qa('B','それが効く理由（自分の言葉で）','r2',n.r2,true)}${qa('C','使う場面（具体的に）','r3',n.r3,true)}
+   <label class="f">出てこなかった部分＝足りない知識</label><textarea name="gaps" placeholder="ここだけ見直す・AIに質問する">${esc(n.gaps)}</textarea></div>
+  <div class="card"><div class="mono">MEMO</div><label class="f">自由メモ・補足</label><textarea name="memo" style="min-height:120px">${esc(n.memo)}</textarea></div>
+  <button class="btn o block" type="button" data-act="saveNote" data-id="${c.id||''}">保存する</button>
+  ${isNew?`<button class="btn ghost block" style="margin-top:8px" type="button" data-act="saveNote" data-id="" data-then="plan">保存して if-thenプランを作る</button>`:''}
+  </form>`;
+  return h;
+};
+function qa(num,label,name,val,o){return `<div class="q" style="margin-top:12px"><span class="num ${o?'o':''}">${num}</span><div class="grow"><div style="font-size:14px;font-weight:700;margin-bottom:6px">${label}</div><textarea name="${name}" rows="2">${esc(val)}</textarea></div></div>`}
+
+/* ---- review ---- */
+V.review=(c)=>{
+  const n=note(c.id);if(!n)return hd('REVIEW','見つかりません');
+  const i=+c.stage;const s=STAGES[i];const r=n.reviews[i];
+  let h=hd('REVIEW · '+s.en,esc(n.title),`${s.name}：${s.task}`);
+  h+=`<div class="card focus"><div class="mono o">TASK</div><div style="margin-top:6px;line-height:1.7;font-size:15px">${s.desc}</div></div>`;
+  if(s.mode==='recall'){
+    h+=`<div class="card"><div class="mono">BLANK RECALL · ${s.min} MIN</div>${timerHtml('rv',s.min)}
+    <label class="f">見ずに思い出せることを書く</label><textarea id="rvRecall" style="min-height:140px" placeholder="主張・根拠・使う場面・明日やる行動…">${esc(r.recall||'')}</textarea></div>`;
+  }
+  if(s.mode==='light'){
+    h+=`<div class="card"><label class="f" style="margin-top:0">思い出したこと・気づき<span class="mono">OPTIONAL</span></label><textarea id="rvRecall" placeholder="聞き直して思い出したことを一言">${esc(r.recall||'')}</textarea></div>`;
+  }
+  if(s.mode==='quiz'){
+    const ps=S.plans.filter(p=>p.noteId===n.id);const ls=S.logs.filter(l=>ps.some(p=>p.id===l.planId)).slice(-7);
+    h+=`<div class="card"><div class="mono">STEP 1 · 実行ログを見返す</div>${ls.length?ls.map(l=>`<div class="logline" style="margin-top:6px">${esc(logLine(l))}</div>`).join(''):'<div class="empty" style="padding:8px 0 0">このノートに紐づくログはまだありません。</div>'}</div>
+    <div class="card"><div class="mono">STEP 2 · AIに5問作らせて解く</div><p class="hint">コピーして ChatGPT や Claude に貼り付け、出題された問題に答えてから答え合わせをします。</p>
+    <button class="btn o block" data-act="ai" data-id="${n.id}">確認問題プロンプトをコピー</button>
+    <label class="f">結果（何問正解したか・間違えた所）</label><textarea id="rvRecall" placeholder="例：4/5。根拠の部分を取り違えていた">${esc(r.recall||'')}</textarea></div>`;
+  }
+  if(s.mode==='habit'){
+    const ps=S.plans.filter(p=>p.noteId===n.id);
+    h+=`<div class="card"><div class="mono">PLANS</div>${ps.length?ps.map(p=>{const ls=planLogs(p);const ok=ls.filter(l=>l.mark==='○').length;return `<div style="margin-top:8px;line-height:1.6"><b>${esc(p.ifText)}</b> → ${esc(p.thenText)}<div class="meta">DAY ${planDay(p)} · ○${ok} △${ls.filter(l=>l.mark==='△').length} ×${ls.filter(l=>l.mark==='×').length}</div></div>`}).join(''):'<div class="empty" style="padding:8px 0 0">このノートに紐づくif-thenプランはありません。</div>'}</div>
+    <div class="card"><label class="f" style="margin-top:0">続いた行動</label><textarea id="rvKeep">${esc(r.keep||'')}</textarea>
+    <label class="f">定着しなかった行動と原因</label><textarea id="rvDrop">${esc(r.drop||'')}</textarea>
+    <label class="f">次の1ヶ月の方針</label><textarea id="rvRecall">${esc(r.recall||'')}</textarea></div>`;
+  }
+  // reveal
+  if(s.mode!=='habit'){
+    if(!UI.reveal)h+=`<div class="reveal" data-act="reveal">書き終えたらタップして答え合わせ<br><span class="mono">TAP TO REVEAL</span></div>`;
+    else h+=`<div class="card"><div class="mono">ANSWER</div>${blk('主張',n.q1)}${blk('根拠',n.q2)}${blk('使う場面',n.q3)}${n.r1?blk('明日使える行動',n.r1):''}${n.memo?blk('メモ',n.memo):''}</div>`;
+  }
+  h+=`<div class="card"><label class="f" style="margin-top:0">どれくらい思い出せたか</label>
+   <div class="seg">${['○','△','×'].map(m=>`<button type="button" data-act="mark" data-m="${m}" class="${UI.mark===m?'on':''}">${m}</button>`).join('')}</div>
+   <label class="f">詰まった所・補足<span class="mono">OPTIONAL</span></label><textarea id="rvMemo">${esc(r.memo||'')}</textarea></div>
+  <button class="btn o block" data-act="doneReview" data-id="${n.id}" data-stage="${i}">${s.name}の復習を完了</button>
+  <p class="hint" style="text-align:center">完了すると、次の復習日は今日を起点に自動で再計算されます。</p>`;
+  return h;
+};
+
+/* ---- calendar ---- */
+V.calendar=()=>{
+  const t=today();if(!UI.calM)UI.calM=t.slice(0,7);
+  const [Y,M]=UI.calM.split('-').map(Number);
+  const first=new Date(Y,M-1,1);const startDow=first.getDay();const days=new Date(Y,M,0).getDate();
+  const learned={},reviewed={},planned={};
+  S.notes.forEach(n=>{(learned[n.date]=learned[n.date]||[]).push(n);(n.reviews||[]).forEach((r,i)=>{if(r.done)(reviewed[r.done]=reviewed[r.done]||[]).push({n,i,r});else (planned[r.due]=planned[r.due]||[]).push({n,i,r})})});
+  const mCount=S.notes.filter(n=>n.date.startsWith(UI.calM)).length;
+  const mRev=Object.keys(reviewed).filter(d=>d.startsWith(UI.calM)).reduce((a,d)=>a+reviewed[d].length,0);
+  let h=hd('CALENDAR',`${Y}年${M}月`,`学習 ${mCount}件 · 復習 ${mRev}回`);
+  h+=`<div class="row sb" style="margin-bottom:10px"><button class="btn sm ghost" data-act="calM" data-d="-1">‹ 前月</button><button class="btn sm ghost" data-act="calM" data-d="0">今月</button><button class="btn sm ghost" data-act="calM" data-d="1">翌月 ›</button></div>`;
+  h+=`<div class="cal">${[...WD].map((w,i)=>`<div class="dow" style="${i===0?'color:var(--orange)':''}">${w}</div>`).join('')}`;
+  const cells=Math.ceil((startDow+days)/7)*7;
+  for(let k=0;k<cells;k++){
+    const d=new Date(Y,M-1,1-startDow+k);const s=ymd(d);const out=d.getMonth()!==M-1;
+    const L=(learned[s]||[]).length;const R=(reviewed[s]||[]).length;const P=(planned[s]||[]).length;
+    const lv=L>=3?'l3':L===2?'l2':L===1?'l1':'';
+    h+=`<div class="d ${out?'out':''} ${s===t?'today':''} ${s===UI.calSel?'sel':''} ${lv}" data-act="calSel" data-d="${s}"><span>${d.getDate()}</span><span class="dots">${R?'<i class="dot"></i>':''}${P&&s>=t?'<i class="dot s"></i>':''}</span></div>`;
+  }
+  h+=`</div><div class="legend"><span><i class="sw" style="background:var(--orange)"></i>学習した日（濃いほど多い）</span><span><i class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--ink);display:inline-block"></i>復習した</span><span><i style="width:7px;height:7px;border-radius:50%;border:1px solid var(--ink2);display:inline-block"></i>復習予定</span></div>`;
+  // selected
+  const sd=UI.calSel;const L=learned[sd]||[],R=reviewed[sd]||[],P=planned[sd]||[];
+  const logs=S.logs.filter(l=>l.date===sd);
+  h+=`<div class="sec"><h2>${jp(sd,true)}</h2><button class="iconbtn o" data-act="new" data-date="${sd}">＋ この日に記録</button></div>`;
+  if(!L.length&&!R.length&&!P.length&&!logs.length)h+=`<div class="empty">この日の記録はありません。</div>`;
+  if(L.length){h+=`<div class="mono" style="margin:6px 0">LEARNED · 学んだこと</div>`;L.forEach(n=>h+=noteCard(n))}
+  if(R.length){h+=`<div class="mono" style="margin:14px 0 6px">REVIEWED · 復習したこと</div><div class="card">`;R.forEach((x,j)=>h+=`<div class="row sb" style="padding:7px 0;${j?'border-top:1px solid var(--line2)':''}" data-go="note" data-id="${x.n.id}"><div class="grow"><div class="small" style="font-weight:700">${esc(x.n.title)}</div><div class="meta">${STAGES[x.i].name} · ${STAGES[x.i].task}</div></div><span class="mono">${x.r.mark||''}</span></div>`);h+=`</div>`}
+  if(P.length){h+=`<div class="mono" style="margin:14px 0 6px">SCHEDULED · 復習予定</div><div class="card">`;P.forEach((x,j)=>h+=`<div class="row sb" style="padding:7px 0;${j?'border-top:1px solid var(--line2)':''}" data-go="note" data-id="${x.n.id}"><div class="grow"><div class="small" style="font-weight:700">${esc(x.n.title)}</div><div class="meta">${STAGES[x.i].name} · ${STAGES[x.i].task}</div></div></div>`);h+=`</div>`}
+  if(logs.length){h+=`<div class="mono" style="margin:14px 0 6px">ONE-LINE LOG</div><div class="card">`;logs.forEach(l=>h+=`<div class="logline">${esc(logLine(l))}</div>`);h+=`</div>`}
+  return h;
+};
+
+/* ---- habits ---- */
+V.habits=()=>{
+  const act=S.plans.filter(p=>p.active),old=S.plans.filter(p=>!p.active);
+  let h=hd('HABITS','if-thenと90日','合図（毎日やっている行動）＋60秒以内の行動',`<button class="iconbtn o" data-go="planEdit">＋ プラン</button>`);
+  if(!S.plans.length)h+=`<div class="card guide"><p style="margin-top:0"><b>例：朝コーヒーを入れたら（if）、待ち時間にスクワットを5回する（then）。</b></p><ul><li>ifは「すでに毎日やっている行動」から選ぶ</li><li>thenは60秒以内でできる最初の引き金だけ</li><li>声に出してリハーサルする</li><li>例外を作らない。うまくいかなければ調整する</li></ul><div class="btns"><button class="btn o" data-go="planEdit">最初のプランを作る</button></div></div>`;
+  if(act.length)h+=`<div class="sec"><h2>実行中</h2><span class="mono">${act.length} ACTIVE</span></div>`;
+  act.forEach(p=>h+=planCard(p));
+  if(old.length){h+=`<div class="sec"><h2>終了したプラン</h2></div>`;old.forEach(p=>h+=planCard(p))}
+  return h;
+};
+function planCard(p){
+  const d=planDay(p);const ws=weekStats(p);const ls=planLogs(p);const ok=ls.filter(l=>l.mark==='○').length;
+  return `<div class="card tap" data-go="plan" data-id="${p.id}"><div class="row sb"><span class="mono">DAY ${Math.min(Math.max(d,1),999)} / 90</span><span class="mono">今週 ○${ws.ok} △${ws.mid} ×${ws.ng}</span></div>
+  <div style="margin-top:6px;line-height:1.6"><b>${esc(p.ifText)}</b><span class="o"> → </span>${esc(p.thenText)}</div>
+  <div class="bar"><b style="width:${Math.min(100,Math.round(ok/90*100))}%"></b></div><div class="meta">○ ${ok}日 / 90日</div></div>`;
+}
+V.planEdit=(c)=>{
+  const p=c.id?plan(c.id):{ifText:'',thenText:'',noteId:c.note||'',start:today()};
+  let h=hd(c.id?'EDIT PLAN':'NEW PLAN',c.id?'プランを編集':'if-thenプランを作る','');
+  h+=`<div class="card"><label class="f" style="margin-top:0">if（合図）<span class="mono">すでに毎日やっている行動</span></label><input type="text" id="pIf" value="${esc(p.ifText)}" placeholder="例：朝コーヒーを入れたら">
+  <p class="hint">「時間があるときに」のような曖昧な合図は機能しません。</p>
+  <label class="f">then（行動）<span class="mono">60秒以内</span></label><input type="text" id="pThen" value="${esc(p.thenText)}" placeholder="例：待ち時間にスクワットを5回する">
+  <p class="hint">最初の引き金だけ決める。始めたらそのまま続けてもよい。</p>
+  <label class="f">関連ノート</label><select id="pNote"><option value="">なし</option>${S.notes.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(n=>`<option value="${n.id}" ${n.id===p.noteId?'selected':''}>${esc(n.title)}</option>`).join('')}</select>
+  <label class="f">開始日</label><input type="date" id="pStart" value="${p.start}"></div>
+  <button class="btn o block" data-act="savePlan" data-id="${c.id||''}">保存してリハーサルへ</button>`;
+  if(c.id)h+=`<div class="btns"><button class="btn ghost" data-act="togglePlan" data-id="${c.id}">${p.active?'このプランを終了する':'再開する'}</button><button class="btn danger" data-act="delPlan" data-id="${c.id}">削除</button></div>`;
+  return h;
+};
+V.plan=(c)=>{
+  const p=plan(c.id);if(!p)return hd('PLAN','見つかりません');
+  const t=today();const d=planDay(p);const ph=phase(d);const l=logFor(p,t)||{};const n=p.noteId?note(p.noteId):null;
+  if(UI.mark===null&&l.mark)UI.mark=l.mark;
+  let h=hd('PLAN · DAY '+Math.max(1,d),`<span>${esc(p.ifText)}</span><span class="o"> → </span><span>${esc(p.thenText)}</span>`,n?`関連：${esc(n.title)}`:'',`<button class="iconbtn" data-go="planEdit" data-id="${p.id}">編集</button>`);
+  // rehearsal
+  const rh=p.rehearsals||0;const rhToday=p.lastRehearsal===t;
+  h+=`<div class="card ${rhToday?'':'focus'}"><div class="row sb"><div class="grow"><div class="mono ${rhToday?'':'o'}">REHEARSAL · ${rh}回</div><div style="margin-top:6px;font-size:15px;line-height:1.6">「<b>${esc(p.ifText)}</b>、${esc(p.thenText)}」と<b>声に出して</b>言う。</div></div></div>
+  <button class="btn ${rhToday?'ghost':'o'} block" style="margin-top:10px" data-act="rehearse" data-id="${p.id}">${rhToday?'今日もう一度リハーサルした':'声に出してリハーサルした'}</button></div>`;
+  // phase
+  h+=`<div class="card"><div class="mono o">${ph.n}</div><div class="ttl" style="margin-top:4px">${ph.t}</div><div class="meta" style="font-size:13px;color:var(--ink2);line-height:1.6">${ph.d}</div>`;
+  // grid
+  h+=`<div class="hg">`;for(let i=0;i<90;i++){const ds=addDays(p.start,i);const lg=logFor(p,ds);let cl='';if(ds>t)cl='fut';else if(lg)cl=lg.mark==='○'?'ok':lg.mark==='△'?'mid':'ng';if(ds===t)cl+=' now';h+=`<i class="${cl}" title="${ds}"></i>`}h+=`</div>`;
+  const ls=planLogs(p);const ok=ls.filter(x=>x.mark==='○').length,mid=ls.filter(x=>x.mark==='△').length,ng=ls.filter(x=>x.mark==='×').length;
+  h+=`<div class="legend"><span><i class="sw" style="background:var(--ink)"></i>○ ${ok}</span><span><i class="sw" style="background:var(--amber)"></i>△ ${mid}</span><span><i class="sw" style="background:#fff;border:1px solid #C9B7AE"></i>× ${ng}</span></div></div>`;
+  // log
+  h+=`<div class="card"><div class="mono">ONE-LINE LOG · ${jp(t,true)}</div><p class="hint">夜に1分。完璧な管理は不要です。</p>
+  <label class="f">できたか</label><div class="seg">${['○','△','×'].map(m=>`<button type="button" data-act="mark" data-m="${m}" class="${UI.mark===m?'on':''}">${m}</button>`).join('')}</div>
+  <label class="f">邪魔したもの</label><input type="text" id="lgObs" value="${esc(l.obstacle||'')}" placeholder="例：時間が押した">
+  <label class="f">明日の修正</label><input type="text" id="lgFix" value="${esc(l.fix||'')}" placeholder="ifが悪いか、thenが悪いか">
+  <button class="btn o block" style="margin-top:12px" data-act="saveLog" data-id="${p.id}">${l.id?'ログを更新':'ログを記録'}</button></div>`;
+  if(ls.length){
+    h+=`<div class="sec"><h2>ログ履歴</h2><button class="iconbtn o" data-act="copyLogs" data-id="${p.id}">コピー</button></div><div class="card">`;
+    ls.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30).forEach((x,j)=>h+=`<div class="logline" style="padding:6px 0;${j?'border-top:1px solid var(--line2)':''}">${esc(logLine(x))}</div>`);
+    h+=`</div>`;
+  }
+  return h;
+};
+
+/* ---- settings ---- */
+V.settings=()=>{
+  const size=new Blob([JSON.stringify(S)]).size;
+  let h=hd('SETTINGS','データと設定','すべてのデータはこのiPhoneの中に保存されます');
+  h+=`<div class="stat"><div class="card"><div class="mono">NOTES</div><div class="v">${S.notes.length}</div></div><div class="card"><div class="mono">THEMES</div><div class="v">${S.themes.length}</div></div><div class="card"><div class="mono">LOGS</div><div class="v">${S.logs.length}</div></div></div>`;
+  h+=`<div class="sec"><h2>バックアップ</h2><span class="mono">JSON</span></div><div class="card">
+   <div class="kv" style="border:none;padding-top:0"><span>最終バックアップ</span><span class="muted">${S.settings.lastBackup?jpY(S.settings.lastBackup):'なし'}</span></div>
+   <div class="kv"><span>データ量</span><span class="muted">${(size/1024).toFixed(1)} KB</span></div>
+   <p class="hint">書き出したファイルは「ファイル」アプリやiCloud Driveに保存してください。機種変更やデータ消失時に読み込めば復元できます。</p>
+   <div class="btns"><button class="btn o" data-act="backup">バックアップを書き出す</button><button class="btn ghost" data-act="import">読み込む</button></div></div>`;
+  h+=`<div class="sec"><h2>Markdown書き出し</h2><span class="mono">OBSIDIAN</span></div><div class="card">
+   <p class="hint" style="margin-top:0">テーマごとにまとめた1つの .md ファイルを書き出します。各ノート画面からは1件ずつ書き出せます。タグはObsidianのfrontmatter形式です。</p>
+   <div class="btns"><button class="btn" data-act="mdAll">すべてを .md で書き出す</button></div></div>`;
+  h+=`<div class="sec"><h2>テーマの管理</h2></div><div class="card">${S.themes.length?S.themes.map((t,i)=>`<div class="kv" style="${i?'':'border:none'}"><span>${esc(t.name)}</span><span><button class="iconbtn o" data-act="themeMenu" data-id="${t.id}">編集</button></span></div>`).join(''):'<div class="empty" style="padding:0">テーマはまだありません。</div>'}</div>`;
+  h+=`<div class="sec"><h2>使い方</h2></div><div class="card tap" data-go="guide"><div class="ttl">学習プロトコルを読む</div><div class="meta">3問・白紙想起・分散復習・if-then・一行ログ・90日</div></div>`;
+  h+=`<div class="btns" style="margin-top:28px"><button class="btn danger" data-act="wipe">すべてのデータを消去</button></div><p class="hint" style="text-align:center">LAB NOTE v1.0</p>`;
+  return h;
+};
+V.guide=()=>{
+  let h=hd('PROTOCOL','知識を、行動と習慣に変える','見た量ではなく「何回思い出し、試し、記録し、時間を置いて再び思い出したか」');
+  h+=`<div class="card guide"><div class="mono o">CYCLE</div><p><b>想起 → 実験 → 記録 → 再想起</b>。分かった気になりやすい受動的な学習を、自分の頭で考える能動的な学習に変えます。認知負荷が高いので、<b>一度に1つのスキルに絞る</b>のが前提です。</p></div>
+  <div class="card guide"><div class="mono o">1 · 3問プロトコル（学習中）</div><p>10〜20分ごとに止めて、1行ずつ答える。</p><ol><li>一番のポイント（主張）は何か</li><li>その根拠は何か</li><li>自分はどこで使えるか</li></ol></div>
+  <div class="card guide"><div class="mono o">2 · 3分白紙想起（学習直後）</div><p>3分タイマーで、見ずに「明日使える行動」「効く理由」「使う場面」を書く。<b>出てこなかった部分＝足りない知識</b>。そこだけ見直すかAIに質問する。見直すより、見ずに思い出す方が定着します。</p></div>
+  <div class="card guide"><div class="mono o">3 · 分散復習</div><table class="tbl">${STAGES.map(s=>`<tr><td>${s.name}</td><td>${s.task}：${s.desc}</td></tr>`).join('')}</table></div>
+  <div class="card guide"><div class="mono o">4 · if-thenプラン＋リハーサル</div><ul><li>if：すでに毎日やっている行動を合図にする</li><li>then：60秒以内にできる具体的な行動</li><li>声に出してリハーサルすると効果が大きくなる</li><li>例外を作らない。合わなければ調整する</li><li>24時間以内に実際に試す</li></ul></div>
+  <div class="card guide"><div class="mono o">5 · 一行ログ（夜1分）</div><p class="logline">日付｜ノート｜今日の行動｜○△×｜邪魔したもの｜明日の修正</p><p>ifとthenのどちらが悪いか、自分の失敗パターンが見えるようになります。</p></div>
+  <div class="card guide"><div class="mono o">6 · 90日で習慣化</div><p>習慣化には中央値で約2ヶ月、個人差で2〜5ヶ月かかるとされます。1ヶ月ではなく90日単位で。</p><table class="tbl"><tr><td>〜14日</td><td>行動を異常なほど小さくする</td></tr><tr><td>〜30日</td><td>量を増やさず、合図（時間と場所）を固定</td></tr><tr><td>〜90日</td><td>週ごとに安定度を見て少しずつ増やす。下がったら戻す</td></tr></table><p>成功の条件：<b>朝に実践</b>・<b>自分で決めた習慣</b>・<b>安定した文脈で反復</b>。</p></div>`;
+  return h;
+};
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]');if(tb){tab(tb.dataset.tab);return}
+  const a=e.target.closest('[data-act]');
+  if(a){act(a.dataset.act,a.dataset,a,e);return}
+  const g=e.target.closest('[data-go]');
+  if(g){const d=g.dataset;const p={};if(d.id!==undefined)p.id=d.id;if(d.stage!==undefined)p.stage=d.stage;if(d.note)p.note=d.note;go(d.go,p)}
+});
+$('#fab').addEventListener('click',()=>{const c=cur();go('edit',{theme:c.v==='theme'?c.id:undefined,date:c.v==='calendar'?UI.calSel:undefined})});
+document.addEventListener('input',e=>{
+  if(e.target.id==='libQ'){UI.libQ=e.target.value;$('#libList').innerHTML=libList()}
+});
+$('#importFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||!Array.isArray(d.notes))throw 0;
+    if(!confirm(`バックアップを読み込みます（ノート${d.notes.length}件）。現在のデータは置き換えられます。よろしいですか？`))return;
+    S=Object.assign(blank(),d);S.settings=S.settings||{};save();toast('復元しました');tab('today')}catch(x){alert('読み込めませんでした。LAB NOTEのバックアップファイルか確認してください。')}};
+  rd.readAsText(f);e.target.value='';
+});
+
+function formData(){const f=$('#nf');const o={};[...f.elements].forEach(el=>{if(el.name)o[el.name]=el.value});return o}
+function act(k,d,el){
+  switch(k){
+  case 'back':back();break;
+  case 'new':go('edit',{theme:d.theme||undefined,date:d.date||undefined});break;
+  case 'timer':startTimer(d.id,+d.min);break;
+  case 'reveal':UI.reveal=true;keepInputs(render);break;
+  case 'mark':UI.mark=d.m;document.querySelectorAll('[data-act="mark"]').forEach(b=>b.classList.toggle('on',b.dataset.m===d.m));break;
+  case 'tag':UI.libTag=d.t||null;render();break;
+  case 'gotag':stack=[{v:'library'}];UI.libTag=d.t;UI.libQ='';render();window.scrollTo(0,0);break;
+  case 'addTag':{const i=$('#tagsIn');const ts=splitTags(i.value);if(!ts.includes(d.t))ts.push(d.t);i.value=ts.join(' ');break}
+  case 'newTheme':{const nm=prompt('テーマ名（親）を入力\n例：学習法、理学療法、筋トレ');if(nm&&nm.trim()){S.themes.push({id:uid(),name:nm.trim(),desc:'',created:new Date().toISOString()});save();render()}break}
+  case 'quickTheme':{const nm=prompt('新しいテーマ名');if(nm&&nm.trim()){const t={id:uid(),name:nm.trim(),desc:'',created:new Date().toISOString()};S.themes.push(t);save();const sel=$('#nf select[name=themeId]');const o=document.createElement('option');o.value=t.id;o.textContent=t.name;sel.appendChild(o);sel.value=t.id}break}
+  case 'themeMenu':{const t=theme(d.id);if(!t)break;const nm=prompt('テーマ名を変更（空欄にして OK で削除）',t.name);if(nm===null)break;
+    if(!nm.trim()){const cnt=S.notes.filter(n=>n.themeId===t.id).length;if(confirm(`テーマ「${t.name}」を削除しますか？\n中の各論${cnt}件は「未分類」に移ります。`)){S.themes=S.themes.filter(x=>x.id!==t.id);save();if(cur().v==='theme')back();else render()}}
+    else{t.name=nm.trim();const ds=prompt('テーマの説明（任意）',t.desc||'');if(ds!==null)t.desc=ds;save();render()}break}
+  case 'saveNote':{
+    const f=formData();if(!f.title.trim()){toast('タイトルを入力してください');break}
+    const fields={themeId:f.themeId,title:f.title.trim(),date:f.date||today(),srcType:f.srcType,src:f.src.trim(),link:f.link.trim(),tags:splitTags(f.tags),q1:f.q1.trim(),q2:f.q2.trim(),q3:f.q3.trim(),r1:f.r1.trim(),r2:f.r2.trim(),r3:f.r3.trim(),gaps:f.gaps.trim(),memo:f.memo.trim()};
+    let n;
+    if(d.id){n=note(d.id);const oldDate=n.date;Object.assign(n,fields);n.updated=new Date().toISOString();
+      if(oldDate!==n.date&&!n.reviews.some(r=>r.done))n.reviews=makeReviews(n.date)}
+    else{n=Object.assign({id:uid(),created:new Date().toISOString()},fields);n.reviews=makeReviews(n.date);
+      if(n.r1||n.r2||n.r3){n.reviews[0].done=today();n.reviews[0].mark='○';n.reviews[0].memo='記録時に白紙想起済み';
+        for(let j=1;j<5;j++)n.reviews[j].due=addDays(n.date>today()?n.date:today(),STAGES[j].off)}
+      S.notes.push(n)}
+    save();toast('保存しました');
+    if(d.then==='plan'){stack.pop();go('planEdit',{note:n.id})}
+    else if(d.id){back()}else{stack.pop();go('note',{id:n.id})}
+    break}
+  case 'delNote':{const n=note(d.id);if(n&&confirm(`「${n.title}」を削除しますか？この操作は取り消せません。`)){S.notes=S.notes.filter(x=>x.id!==n.id);S.plans.forEach(p=>{if(p.noteId===n.id)p.noteId=''});save();back()}break}
+  case 'doneReview':{
+    const n=note(d.id);const i=+d.stage;
+    if(!UI.mark){toast('○△×を選んでください');break}
+    const extra={};const rc=$('#rvRecall');if(rc)extra.recall=rc.value.trim();const kp=$('#rvKeep');if(kp)extra.keep=kp.value.trim();const dr=$('#rvDrop');if(dr)extra.drop=dr.value.trim();
+    completeReview(n,i,UI.mark,($('#rvMemo').value||'').trim(),extra);
+    toast(i<4?`完了。次は${jp(n.reviews[i+1].due)}（${STAGES[i+1].name}）`:'5段階の復習がすべて完了しました');
+    back();break}
+  case 'ai':copy(aiPrompt(note(d.id)));break;
+  case 'mdCopy':copy(noteMd(note(d.id)));break;
+  case 'mdFile':{const n=note(d.id);shareFile(n.date+'_'+n.title.replace(/[\\/:*?"<>|]/g,'_').slice(0,40)+'.md',noteMd(n),'text/markdown');break}
+  case 'mdAll':shareFile('labnote_'+today()+'.md',allMd(),'text/markdown');break;
+  case 'tagMd':{const ns=S.notes.filter(n=>(n.tags||[]).includes(d.t)).sort((a,b)=>a.date.localeCompare(b.date));
+    const md=['# #'+d.t+' のまとめ（'+ns.length+'件）',''].concat(ns.map(n=>noteMd(n).replace(/^---[\s\S]*?---\n\n# /,'## ').replace(/\n## /g,'\n### '))).join('\n\n');
+    shareFile('tag_'+d.t+'_'+today()+'.md',md,'text/markdown');break}
+  case 'backup':{shareFile('labnote-backup-'+today()+'.json',JSON.stringify(S,null,1),'application/json').then(ok=>{if(ok){S.settings.lastBackup=today();save();render()}});break}
+  case 'import':$('#importFile').click();break;
+  case 'wipe':if(confirm('すべてのデータを消去します。先にバックアップを書き出しましたか？')&&confirm('本当に消去しますか？取り消せません。')){S=blank();save();tab('today')}break;
+  case 'calM':{if(d.d==='0'){UI.calM=today().slice(0,7);UI.calSel=today()}else{const [y,m]=UI.calM.split('-').map(Number);const nd=new Date(y,m-1+(+d.d),1);UI.calM=ymd(nd).slice(0,7)}render();break}
+  case 'calSel':UI.calSel=d.d;if(d.d.slice(0,7)!==UI.calM)UI.calM=d.d.slice(0,7);render();break;
+  case 'savePlan':{const it=$('#pIf').value.trim(),th=$('#pThen').value.trim();if(!it||!th){toast('ifとthenを入力してください');break}
+    let p;if(d.id){p=plan(d.id);Object.assign(p,{ifText:it,thenText:th,noteId:$('#pNote').value,start:$('#pStart').value||today()})}
+    else{p={id:uid(),ifText:it,thenText:th,noteId:$('#pNote').value,start:$('#pStart').value||today(),active:true,rehearsals:0,lastRehearsal:null,created:new Date().toISOString()};S.plans.push(p)}
+    save();stack.pop();go('plan',{id:p.id});break}
+  case 'togglePlan':{const p=plan(d.id);p.active=!p.active;save();back();break}
+  case 'delPlan':{const p=plan(d.id);if(confirm('このプランとログを削除しますか？')){S.plans=S.plans.filter(x=>x.id!==p.id);S.logs=S.logs.filter(l=>l.planId!==p.id);save();stack=[{v:'habits'}];render()}break}
+  case 'rehearse':{const p=plan(d.id);p.rehearsals=(p.rehearsals||0)+1;p.lastRehearsal=today();save();toast('リハーサル '+p.rehearsals+'回目');keepInputs(render);break}
+  case 'saveLog':{const p=plan(d.id);if(!UI.mark){toast('○△×を選んでください');break}
+    const t=today();let l=logFor(p,t);if(!l){l={id:uid(),planId:p.id,date:t};S.logs.push(l)}
+    l.mark=UI.mark;l.obstacle=$('#lgObs').value.trim();l.fix=$('#lgFix').value.trim();save();toast('一行ログを記録しました');render();break}
+  case 'copyLogs':{const p=plan(d.id);copy(['日付｜ノート｜行動（if-then）｜○△×｜邪魔したもの｜明日の修正'].concat(planLogs(p).sort((a,b)=>a.date.localeCompare(b.date)).map(logLine)).join('\n'));break}
+  }
+}
+function keepInputs(fn){const vals={};document.querySelectorAll('#app textarea[id],#app input[id]').forEach(el=>vals[el.id]=el.value);const y=window.scrollY;fn();Object.entries(vals).forEach(([k,v])=>{const el=document.getElementById(k);if(el)el.value=v});window.scrollTo(0,y)}
+
+/* day change refresh */
+let lastDay=today();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==lastDay){lastDay=today();if(stack.length===1)render()}});
+
+render();
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+})();
+</script>
+</body>
+</html>
